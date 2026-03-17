@@ -62,9 +62,14 @@
 
         <div class="card-body info-disco">
 
-          <div *ngIf="discos.length === 0">
-            No hay información disponible.
-            {{info}}
+          <div  >
+            <textarea rows="10" cols="70">
+            {{
+              info.length>0? info : "No hay información disponible." 
+            }}
+
+            </textarea>
+            
           </div>
 
           <div *ngFor="let disco of discos" class="mb-3 border p-2 rounded">

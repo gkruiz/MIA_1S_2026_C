@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal ,ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from './services/api';
 import Swal from 'sweetalert2';
@@ -18,7 +18,7 @@ export class App {
   discos: any[] = [];
   info: string='';
 
-  constructor(private api: ApiService) {}
+  constructor(private cd: ChangeDetectorRef, private api: ApiService , ) {}
 
   ngOnInit(): void {
      
@@ -30,8 +30,8 @@ export class App {
 
     var limpia = cadena.toLowerCase();
     limpia.trim()
-    limpia = limpia.replace(/ /g,"")
-    var comandos = limpia.split("-")
+    //limpia = limpia.replace(/ /g,"")
+    var comandos = limpia.split(" -")
 
 
     //valida los comandos 
@@ -54,11 +54,15 @@ export class App {
   }
 
 
+//mkdisk -Size=3000 -unit=K -path= Disco-1.mia ASDFASDF
+
 
 
   comandos(instrucciones:any[]){
-    //mkdisk -Size=3000 -unit=K -path= Disco1.mia
+    this.info=''
+    //mkdisk -Size=3000 -unit=K -path= Disco1.mia  dfasdf
     var comandop = instrucciones[0];
+    comandop = comandop.replace(/ /g,"")
 
     console.log(instrucciones)
     switch(comandop){
@@ -88,7 +92,7 @@ export class App {
 
   mkdisk(opciones:any[]){
 
-    var instruciones = [0,"m",""]
+    var instruciones = ['',"m",""]
     var error = false;
 
 /*mkdisk 
@@ -132,9 +136,28 @@ Size
       
     }
 
+    //Valida que vengan todos los parametros para poder generar la instruccion 
+    if ((instruciones[0].toString()).localeCompare("")==0
+    || (instruciones[2].toString()).localeCompare("")==0 ){
+          Swal.fire({
+            title: 'Error',
+            text: 'Hacen falta instrucciones para el comando mkdisk!',
+            icon: 'error',
+            confirmButtonText: 'Aceptar'
+          });
+          error=true;
+    }
 
     console.log(instruciones)
 
+    if (!error){
+      this.api.createDisk(instruciones[0],instruciones[1],instruciones[2])
+      .subscribe(resp=>{
+        this.info = resp
+        this.cd.detectChanges();
+        console.log(resp);
+      });
+    }
 
 
   }
@@ -145,9 +168,8 @@ Size
 
   fdisk(opciones:any[]){
 
-    var instruciones = [0,"k","","p","wf",""]
+    var instruciones = ['',"k","","p",""]
     var error = false;
-
 
     for (let index = 1; index < opciones.length; index++) {
       var element = opciones[index];
@@ -170,11 +192,8 @@ Size
         case 'type':
           instruciones[3]=instr
         break
-        case 'fit':
-          instruciones[4]=instr
-        break
         case 'name':
-          instruciones[5]=instr
+          instruciones[4]=instr
         break
         default:  
           Swal.fire({
@@ -186,8 +205,37 @@ Size
           error=true;
         break
       }
-      
+
+
     }
+
+
+
+    //Valida que vengan todos los parametros para poder generar la instruccion 
+    if ((instruciones[0].toString()).localeCompare("")==0  
+      || (instruciones[2].toString()).localeCompare("")==0 
+      || (instruciones[4].toString()).localeCompare("")==0 
+    ){
+          Swal.fire({
+            title: 'Error',
+            text: 'Hacen falta instrucciones para el comando fdisk!',
+            icon: 'error',
+            confirmButtonText: 'Aceptar'
+          });
+          error=true;
+    }
+
+
+    
+    if (!error){
+      this.api.createPartition(instruciones[0],instruciones[1],instruciones[2],instruciones[3],instruciones[4])
+      .subscribe(resp=>{
+        this.info = resp
+        this.cd.detectChanges();
+        console.log(resp);
+      });
+    }
+      
 
   }
 
@@ -195,7 +243,7 @@ Size
 
   rep(opciones:any[]){
 
-    var instruciones = ["0",""]
+    var instruciones = ["",""]
     var error = false;
 
     for (let index = 1; index < opciones.length; index++) {
@@ -229,12 +277,29 @@ Size
     console.log(instruciones)
 
 
+    //Valida que vengan todos los parametros para poder generar la instruccion 
+    if ((instruciones[0].toString()).localeCompare("")==0 
+      || (instruciones[1].toString()).localeCompare("")==0 
+    ){
+          Swal.fire({
+            title: 'Error',
+            text: 'Hacen falta instrucciones para el comando rep!',
+            icon: 'error',
+            confirmButtonText: 'Aceptar'
+          });
+          error=true;
+    }
 
-  this.api.getReporte(instruciones[0],instruciones[1])
-  .subscribe(resp=>{
-    this.info = resp
-    console.log(resp);
-  });
+
+    if (!error){
+      this.api.getReporte(instruciones[0],instruciones[1])
+      .subscribe(resp=>{
+        this.info = resp.split("\n").join("\n");
+        this.cd.detectChanges();
+        console.log(resp);
+      });
+    }
+
 
   }
 
@@ -254,4 +319,4 @@ Size
 
 
 
-
+ 
